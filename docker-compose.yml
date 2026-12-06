@@ -1,0 +1,95 @@
+version: '3.8'
+
+services:
+  # Dịch vụ Cơ sở dữ liệu PostgreSQL dùng chung
+  postgres:
+    image: postgres:15-alpine
+    container_name: quickbite_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks:
+      - quickbite-net
+
+  # User Service
+  user-service:
+    image: alpine:latest
+    command: sleep infinity # Giữ container chạy để test
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${USER_DB_NAME}
+      DB_USERNAME: ${USER_DB_USERNAME}
+      DB_PASSWORD: ${USER_DB_PASSWORD}
+      SERVER_PORT: ${USER_SERVER_PORT}
+    ports:
+      - "${USER_SERVER_PORT}:${USER_SERVER_PORT}"
+    depends_on:
+      - postgres
+    networks:
+      - quickbite-net
+
+  # Restaurant Service
+  restaurant-service:
+    image: alpine:latest
+    command: sleep infinity
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${RESTAURANT_DB_NAME}
+      DB_USERNAME: ${RESTAURANT_DB_USERNAME}
+      DB_PASSWORD: ${RESTAURANT_DB_PASSWORD}
+      SERVER_PORT: ${RESTAURANT_SERVER_PORT}
+    ports:
+      - "${RESTAURANT_SERVER_PORT}:${RESTAURANT_SERVER_PORT}"
+    depends_on:
+      - postgres
+    networks:
+      - quickbite-net
+
+  # Order Service
+  order-service:
+    image: alpine:latest
+    command: sleep infinity
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${ORDER_DB_NAME}
+      DB_USERNAME: ${ORDER_DB_USERNAME}
+      DB_PASSWORD: ${ORDER_DB_PASSWORD}
+      SERVER_PORT: ${ORDER_SERVER_PORT}
+    ports:
+      - "${ORDER_SERVER_PORT}:${ORDER_SERVER_PORT}"
+    depends_on:
+      - postgres
+    networks:
+      - quickbite-net
+
+  # Notification Service
+  notification-service:
+    image: alpine:latest
+    command: sleep infinity
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${NOTIFICATION_DB_NAME}
+      DB_USERNAME: ${NOTIFICATION_DB_USERNAME}
+      DB_PASSWORD: ${NOTIFICATION_DB_PASSWORD}
+      SERVER_PORT: ${NOTIFICATION_SERVER_PORT}
+    ports:
+      - "${NOTIFICATION_SERVER_PORT}:${NOTIFICATION_SERVER_PORT}"
+    depends_on:
+      - postgres
+    networks:
+      - quickbite-net
+
+volumes:
+  pgdata:
+
+networks:
+  quickbite-net:
+    driver: bridge
